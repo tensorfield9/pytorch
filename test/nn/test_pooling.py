@@ -815,6 +815,16 @@ class TestPoolingNNDevice(NNTestCase):
         expected = torch.full_like(sample, 1 / (width // output_width))
         self.assertEqual(sample, expected)
 
+    @parametrize_test("shape", [(3, 0, 4), (3, 4, 0), (2, 3, 0, 4), (2, 3, 4, 0)])
+    def test_adaptive_avg_pool2d_empty_spatial(self, device, shape):
+        x = torch.empty(shape, device=device)
+        with self.assertRaisesRegex(ValueError, "non-zero size"):
+            nn.AdaptiveAvgPool2d(1)(x)
+
+    def test_adaptive_avg_pool2d_empty_batch(self, device):
+        x = torch.empty(0, 3, 4, 5, device=device)
+        self.assertEqual(nn.AdaptiveAvgPool2d(1)(x).shape, (0, 3, 1, 1))
+
     @dtypes(torch.float, torch.double)
     def test_adaptive_pooling_zero_batch(self, dtype, device):
         inp = torch.ones(0, 10, dtype=dtype, device=device)
