@@ -95,6 +95,12 @@ namespace {
     if (!input.is_quantized() && output_size[0] == 1 && output_size[1] == 1) {
       // in this case, adaptive pooling is just computing mean over hw
       // dimensions, which can be done more efficiently
+      for (const auto dim : {-2, -1}) {
+        TORCH_CHECK_VALUE(
+            input.sym_size(dim).sym_gt(0).expect_true(__FILE__, __LINE__),
+            "adaptive_avg_pool2d(): Expected input to have non-zero size for non-batch dimensions, but input has sizes ",
+            input.sym_sizes(), " with dimension ", input.dim() + dim, " being empty");
+      }
       #if defined(C10_MOBILE) && defined(USE_XNNPACK)
       if (xnnpack::use_global_average_pool(input)) {
         return xnnpack::global_average_pool(input);
