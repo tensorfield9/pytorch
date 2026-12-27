@@ -1451,6 +1451,12 @@ torch.{device_type}.synchronize()
         )
         self.assertEqual(F.adaptive_avg_pool2d(x, (2, 3)), expected)
 
+    @parametrize_test("ndim,output_size", [(3, 1), (6, 1), (6, (1, 1, 1))])
+    def test_adaptive_avg_pool3d_invalid_rank(self, device, ndim, output_size):
+        x = torch.empty((2,) * ndim, device=device)
+        with self.assertRaisesRegex(ValueError, "Expected 4D or 5D tensor"):
+            nn.AdaptiveAvgPool3d(output_size)(x)
+
     def test_adaptive_avg_pool3d_output_size_one(self, device):
         x = torch.randn(
             (2, 3, 6, 6, 6), dtype=torch.float, device=device, requires_grad=True
